@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laundry Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        header {
+            background: #087eaf;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #075985;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        nav button {
+            background: white;
+            color: #075985;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 15px;
+        }
+
+        section {
+            background: white;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 7px #0001;
+        }
+
+        h2 {
+            color: #075985;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .action {
+            background: #0284c7;
+            color: white;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .delete {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 7px;
+            border-radius: 5px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            background: #e0f2fe;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .card h3 {
+            margin: 5px;
+            font-size: 25px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #e0f2fe;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🧺 Laundry Management System</h1>
+    <p>Manage your laundry shop easily</p>
+</header>
+
+<nav>
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('orders')">Orders</button>
+    <button onclick="showPage('customers')">Customers</button>
+    <button onclick="showPage('sales')">Sales</button>
+</nav>
+
+<main>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard">
+        <h2>Dashboard</h2>
+
+        <div class="cards">
+            <div class="card">
+                <p>Total Orders</p>
+                <h3 id="orderCount">0</h3>
+            </div>
+
+            <div class="card">
+                <p>Total Customers</p>
+                <h3 id="customerCount">0</h3>
+            </div>
+
+            <div class="card">
+                <p>Total Sales Collected</p>
+                <h3 id="totalSales">₱0.00</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="orders" class="hidden">
+        <h2>New Laundry Order</h2>
+
+        <label>Customer Name</label>
+        <input type="text" id="orderCustomer" placeholder="Enter customer name">
+
+        <label>Service</label>
+        <select id="orderService">
+            <option value="Wash and Dry">Wash and Dry - ₱50/kg</option>
+            <option value="Wash, Dry and Fold">Wash, Dry and Fold - ₱70/kg</option>
+            <option value="Dry Cleaning">Dry Cleaning - ₱120/kg</option>
+            <option value="Ironing">Ironing - ₱40/kg</option>
+        </select>
+
+        <label>Weight (kg)</label>
+        <input type="number" id="orderKilos" min="1" placeholder="Enter kilograms">
+
+        <button class="action" onclick="submitOrder()">Add Order</button>
+
+        <h2>Laundry Orders</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Weight</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="orderList"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="customers" class="hidden">
+        <h2>Add Customer</h2>
+
+        <label>Customer Name</label>
+        <input type="text" id="customerName" placeholder="Enter customer name">
+
+        <label>Phone Number</label>
+        <input type="tel" id="customerPhone" placeholder="Enter phone number">
+
+        <button class="action" onclick="submitCustomer()">Add Customer</button>
+
+        <h2>Customer List</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone Number</th>
+                    </tr>
+                </thead>
+                <tbody id="customerList"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SALES -->
+    <section id="sales" class="hidden">
+        <h2>Sales Report</h2>
+        <div class="card">
+            <p>Total Payments Collected</p>
+            <h3 id="salesTotal">₱0.00</h3>
+        </div>
+
+        <button class="action" onclick="updateDashboard()">Refresh Sales</button>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+
+<script>
+    // PAGE NAVIGATION
+    /** @param {string} page */
+function showPage(page) {
+        const pages = ["dashboard", "orders", "customers", "sales"];
+
+        pages.forEach(function(id) {
+            document.getElementById(id).classList.add("hidden");
+        });
+
+        document.getElementById(page).classList.remove("hidden");
+        updateDashboard();
+    }
+
+    // ADD ORDER USING FORM
+    function submitOrder() {
+        const customer = document.getElementById("orderCustomer").value.trim();
+        const service = document.getElementById("orderService").value;
+        const kilos = Number(document.getElementById("orderKilos").value);
+
+        if (!customer || kilos <= 0 || !Number.isFinite(kilos)) {
+            alert("Please enter a customer name and valid weight.");
+            return;
+        }
+
+        addOrder(customer, service, kilos);
+
+        document.getElementById("orderCustomer").value = "";
+        document.getElementById("orderKilos").value = "";
+
+        updateDashboard();
+    }
+
+    // ADD CUSTOMER USING FORM
+    function submitCustomer() {
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+
+        if (!name || !phone) {
+            alert("Please complete all customer information.");
+            return;
+        }
+
+        addCustomer(name, phone);
+
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone").value = "";
+
+        updateDashboard();
+    }
+
+    // UPDATE DASHBOARD
+    function updateDashboard() {
+        document.getElementById("orderCount").textContent = orders.length;
+        document.getElementById("customerCount").textContent = customers.length;
+
+        const sales = orders.reduce(
+    /**
+     * @param {number} total
+     * @param {{paid: number}} order
+     */
+    function(total, order) {
+        return total + order.paid;
+    },
+    0
+);
+
+        document.getElementById("totalSales").textContent =
+            "₱" + sales.toFixed(2);
+
+        document.getElementById("salesTotal").textContent =
+            "₱" + sales.toFixed(2);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        updateDashboard();
+    });
+</script>
+
+</body>
+</html>
